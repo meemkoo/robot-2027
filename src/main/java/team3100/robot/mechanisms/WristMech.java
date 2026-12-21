@@ -27,27 +27,17 @@ import yams.core.motorcontrollers.remote.TalonFXWrapper;
 import yams.core.telemetry.enums.TelemetryVerbosity;
 
 public class WristMech implements Mechanism {
-
-  // The vendor motor controller object: a Talon FX with CAN ID 40 on CAN bus CAN_S0.
   private final TalonFX rawMotor = new TalonFX(30, new CANBus(CANPort.CAN_S0));
 
-  // What the motor controller should do: its control mode, gains, gearing and limits.
   private final SmartMotorControllerConfig motorConfig =
       new SmartMotorControllerConfig(this)
           .withControlMode(ControlMode.CLOSED_LOOP)
-          // Feedback constants (PID), in volts per rotation of error, on the real robot and in
-          // simulation.
           .withClosedLoopController(70.0, 0.0, 0.0)
           .withSimClosedLoopController(70.0, 0.0, 0.0)
-          // The fastest the closed loop is allowed to move and accelerate the arm.
           .withTrapezoidalProfile(RadiansPerSecond.of(20.0), RadiansPerSecondPerSecond.of(20.0))
-          // Feedforward constants, in volts per rotation per second, on the real robot and in
-          // simulation.
           .withFeedforward(new ArmFeedforward(0.0, 0.0, 0.0, 0.0))
           .withSimFeedforward(new ArmFeedforward(0.0, 0.0, 0.0, 0.0))
-          // Gearing from the motor rotor to the arm: 1.0 motor rotations per arm rotation.
           .withGearing(new MechanismGearing(1.0))
-          // The arm's length and mass, used by the simulation.
           .withMomentOfInertia(Meters.of(1.0), Kilograms.of(3.0))
           .withMotorInverted(false)
           .withZeroPower(MotorMode.BRAKE)
@@ -57,20 +47,15 @@ public class WristMech implements Mechanism {
           .withSoftLimits(Degrees.of(0.0), Degrees.of(15.0))
           .withTelemetry("WristMotor", TelemetryVerbosity.HIGH);
 
-  // The SmartMotorController applies the config to the Talon FX, which drives one Kraken X60.
   private final SmartMotorController motor =
       new TalonFXWrapper(rawMotor, DCMotor.getKrakenX60(1), motorConfig);
 
   private final ArmConfig wristConfig =
       new ArmConfig()
-          // The hard stops, used by the simulation.
           .withHardLimits(Degrees.of(0.0), Degrees.of(90.0))
-          // The length of the arm, used by the simulation.
           .withLength(Meters.of(1.0))
-          // Telemetry name and how much to publish.
           .withTelemetry("Wrist", TelemetryVerbosity.HIGH);
 
-  // The arm mechanism.
   private final Arm wrist = new Arm(wristConfig, motor);
 
   /** Go to an angle and hold it. This command does not end on its own. */
@@ -102,13 +87,11 @@ public class WristMech implements Mechanism {
 
   /** Call this from Robot.robotPeriodic(), before the scheduler runs. */
   public void periodic() {
-    // Publishes the arm's telemetry, and applies anything changed through live tuning.
     wrist.updateTelemetry();
   }
 
   /** Steps the simulation. Robot runs it in its own Notifier, started in Robot.simulationInit(). */
   public void simulationPeriodic() {
-    // Runs the arm's physics simulation.
     wrist.simIterate();
   }
 }

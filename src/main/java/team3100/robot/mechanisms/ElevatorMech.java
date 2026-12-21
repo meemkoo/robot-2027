@@ -28,11 +28,8 @@ import yams.core.motorcontrollers.remote.TalonFXWrapper;
 import yams.core.telemetry.enums.TelemetryVerbosity;
 
 public class ElevatorMech implements Mechanism {
-
-  // The vendor motor controller object: a Talon FX with CAN ID 50 on CAN bus CAN_S0.
   private final TalonFX rawMotor = new TalonFX(50, new CANBus(CANPort.CAN_S0));
 
-  // What the motor controller should do: its control mode, gains, gearing and limits.
   private final SmartMotorControllerConfig motorConfig =
       new SmartMotorControllerConfig(this)
           .withControlMode(ControlMode.CLOSED_LOOP)
@@ -62,7 +59,6 @@ public class ElevatorMech implements Mechanism {
           .withCarriageWeight(Kilograms.of(5.0))
           .withTelemetry("Elevator", TelemetryVerbosity.HIGH);
 
-  // The elevator mechanism.
   private final Elevator elevator = new Elevator(elevatorConfig, motor);
 
   /** Go to a height and hold it. This command does not end on its own. */
@@ -94,13 +90,11 @@ public class ElevatorMech implements Mechanism {
 
   /** Call this from Robot.robotPeriodic(), before the scheduler runs. */
   public void periodic() {
-    // Publishes the elevator's telemetry, and applies anything changed through live tuning.
     elevator.updateTelemetry();
   }
 
   /** Steps the simulation. Robot runs it in its own Notifier, started in Robot.simulationInit(). */
   public void simulationPeriodic() {
-    // Runs the elevator's physics simulation.
     elevator.simIterate();
   }
 }
